@@ -84,7 +84,8 @@ python bai5-thuchanh.py     # mở giao diện, bấm các nút 1 → 6 theo th�
 4. **Dữ liệu nhỏ và mô phỏng** (50 mẫu, nhiều bộ gần như tuyến tính hoàn hảo), nên R² ≈ 0.999 không phản ánh độ khó của bài toán thật. Tập test chỉ có 10 mẫu, chỉ số dao động lớn.
 5. **Bài 5 quá khớp**: Polynomial bậc 2 trên 6 đặc trưng tạo ra 27 đặc trưng cho khoảng 40 mẫu train mỗi fold, nên R² CV âm. Mô hình cuối và các chỉ số hiển thị chính vẫn được **fit và đánh giá trên toàn bộ dữ liệu**. Hai đặc trưng chế sẵn (`sáng×fps`, `k/cách²`) lại bị khai triển bậc 2 thêm lần nữa, gây trùng lặp.
 6. **Ngoại suy**: bài 4 dự đoán cho cấu hình ở biên dữ liệu (20 MP, CPU 95 %, GPU 98 %) ra 252.6 ms, vượt giá trị lớn nhất từng quan sát (221.8 ms). Ở bài 2, hai mô hình dự đoán chênh nhau 37 °C.
-7. Code lặp lại nhiều, đường dẫn tuyệt đối, biểu đồ chỉ `plt.show()` mà không lưu. Bài 4 dự đoán bằng `np.array` không có tên cột nên sklearn phát cảnh báo. Bài 5 dùng `except:` trần.
+7. **File `bai5-thuchanh.py` gốc bị lỗi thụt lề ở 3 dòng** (102, 203, 375), nên Python báo `IndentationError` ngay khi chạy. Bản trong repo **đã được sửa thụt lề** (chỉ thêm khoảng trắng, không đổi logic) và đã chạy thử được các bước 1 → 6.
+8. Code lặp lại nhiều, đường dẫn tuyệt đối, biểu đồ chỉ `plt.show()` mà không lưu. Bài 4 dự đoán bằng `np.array` không có tên cột nên sklearn phát cảnh báo. Bài 5 dùng `except:` trần.
 
 ## 6. Hướng khắc phục & tối ưu
 - Bài 3:

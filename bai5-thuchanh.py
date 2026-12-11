@@ -99,7 +99,7 @@ class CollapsibleFrame(ttk.Frame):
     def toggle(self):
         if self.show.get():
             self.button.config(text=self.button.cget("text").replace("▶", "▼"))
-    self.content.pack(fill="both", expand=True, padx=10, pady=5)
+            self.content.pack(fill="both", expand=True, padx=10, pady=5)
         else:
             self.button.config(text=self.button.cget("text").replace("▼", "▶"))
             self.content.forget()
@@ -200,7 +200,7 @@ class RobotAccuracyApp:
 
         canvas.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
-    self.frame_data = CollapsibleFrame(
+        self.frame_data = CollapsibleFrame(
             self.scroll_frame,
             "Dataset 50 mẫu và kiểm tra dữ liệu thiếu"
         )
@@ -372,7 +372,7 @@ class RobotAccuracyApp:
         # Linear Regression
         self.linear_model = LinearRegression()
         self.linear_model.fit(self.X_scaled, self.y)    
-    self.y_pred_linear = self.linear_model.predict(self.X_scaled)
+        self.y_pred_linear = self.linear_model.predict(self.X_scaled)
 
         linear_mae = mean_absolute_error(self.y, self.y_pred_linear)
         linear_rmse = np.sqrt(mean_squared_error(self.y, self.y_pred_linear))
