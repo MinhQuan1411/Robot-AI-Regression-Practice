@@ -1,0 +1,109 @@
+# Robot AI Regression Practice – Hồi quy tuyến tính, đa thức, Ridge/Lasso và Feature Engineering
+
+**Bài tập thực hành 2 – Học máy.** Gồm 5 bài hồi quy trên dữ liệu mô phỏng robot và hệ thống thị giác AI. Các bài đi từ hồi quy tuyến tính cơ bản đến hồi quy đa thức, điều chuẩn Ridge/Lasso, feature engineering và kiểm định chéo K-Fold. Bài 5 có giao diện Tkinter.
+
+| Bài | File | Bài toán | Mô hình |
+|---|---|---|---|
+| 1 | `Cau1-thuchanh.py` | Dự đoán **sai số vị trí (cm)** của robot từ tốc độ, độ trượt bánh, cường độ LiDAR, tải trọng | Linear Regression + StandardScaler |
+| 2 | `Cau2-thuchanh.py` | Dự đoán **nhiệt độ động cơ (°C)** từ moment tải và thời gian hoạt động | Linear so với Polynomial bậc 2 |
+| 3 | `bai3-thuchanh.py` | Dự đoán **năng lượng tiêu thụ** từ tốc độ, tải, độ dốc, thời gian | Linear, Ridge, Lasso (α = 0.1 / 1 / 10) |
+| 4 | `bai4-thuchanh.py` | Dự đoán **thời gian xử lý ảnh (ms)** từ độ phân giải, số vật thể, % CPU, % GPU | Multiple Linear Regression + heatmap tương quan |
+| 5 | `bai5-thuchanh.py` | Dự đoán **độ chính xác nhận dạng vật thể (%)** của robot từ độ sáng, khoảng cách, FPS, kích thước vật | Feature engineering + Linear/Polynomial + KFold 5, **GUI Tkinter** |
+
+---
+
+## 1. Cách làm từng bài
+
+### Bài 1 – Sai số vị trí robot
+- Chia dữ liệu train/test 80/20 (`random_state=42`) và chuẩn hoá bằng `StandardScaler`. Scaler chỉ được fit trên tập train nên không rò rỉ thông tin sang tập test.
+- In MSE, RMSE, R² và hệ số hồi quy. Dự đoán cho một mẫu mới: tốc độ 2 m/s, trượt 5.5 %, LiDAR 70, tải 40 kg.
+- Vẽ 4 biểu đồ: thực tế–dự đoán, hệ số, phần dư (residual), histogram phân bố.
+
+### Bài 2 – Nhiệt độ động cơ
+- So sánh `LinearRegression` với `PolynomialFeatures(degree=2)` + `LinearRegression`.
+- Vẽ scatter dữ liệu, đường dự đoán của hai mô hình, đường cong đa thức. Dự đoán cho mẫu moment 60 Nm, thời gian 30 phút.
+
+### Bài 3 – Ridge và Lasso
+- Huấn luyện Linear, Ridge và Lasso với ba mức α. In hệ số để thấy:
+  - **Ridge (L2)** thu nhỏ dần các hệ số;
+  - **Lasso (L1)** có thể ép hệ số về đúng 0, tức tự chọn đặc trưng.
+
+### Bài 4 – Thời gian xử lý của Vision AI
+- Vẽ heatmap tương quan, chia train/test 80/20, in MAE/RMSE/R². Dự đoán cho cấu hình 20 MP, 12 vật thể, CPU 95 %, GPU 98 %.
+
+### Bài 5 – GUI Feature Engineering (Tkinter)
+Giao diện có 6 nút theo thứ tự, mỗi phần kết quả nằm trong một khung thu gọn/mở rộng được:
+1. **Tạo dataset 50 mẫu**: 5 mẫu gốc của đề cộng 45 mẫu sinh theo quy luật
+   `accuracy = 35 + 0.22·sáng + 0.55·fps + 0.35·kích_thước − 4.2·k/cách − 0.95·k/cách² + 0.006·sáng·fps + nhiễu N(0, 2.5)`,
+   kẹp trong khoảng [35, 99].
+2. **Feature engineering**: thêm `brightness_x_fps = sáng × fps` (chất lượng ảnh) và `distance_squared = khoảng_cách²` (ảnh hưởng phi tuyến).
+3. **Huấn luyện** Linear và Polynomial bậc 2 trên 6 đặc trưng đã chuẩn hoá (27 đặc trưng sau khi khai triển đa thức). Sau đó chạy **KFold 5** với scaler fit riêng ở từng fold, tránh rò rỉ dữ liệu.
+4. Vẽ **biểu đồ 2D** (độ sáng – accuracy) và **3D** (độ sáng, khoảng cách, accuracy) nhúng trong cửa sổ.
+5. **Phân tích** các điều kiện làm giảm accuracy, kèm giải pháp.
+6. **Dự đoán mẫu mới**: sáng 70, cách 3 m, 24 fps, kích thước 35.
+
+## 2. Kết quả (chạy lại code với dữ liệu trong repo)
+
+| Bài | Mô hình | Kết quả |
+|---|---|---|
+| 1 | Linear | R² = **0.9992**, RMSE = 0.094 cm. Mẫu mới dự đoán sai số 6.72 cm |
+| 2 | Linear | R² = 0.890, MSE = 1331 |
+| 2 | Polynomial bậc 2 | R² = **0.9987**, MSE = 15.4. Mẫu mới: Linear dự đoán 164.8 °C, Polynomial 127.3 °C |
+| 4 | Multiple Linear | R² = **0.963**, MAE = 3.69 ms, RMSE = 4.57 ms. Mẫu mới dự đoán 252.6 ms |
+| 5 | Linear (6 đặc trưng) | R² trên toàn bộ tập = 0.751. **KFold-5: R² trung bình = 0.39** (một fold âm: −1.21) |
+| 5 | Polynomial bậc 2 | R² trên toàn bộ tập = 0.865. **KFold-5: R² trung bình = −1.45**, tức quá khớp (overfitting) nặng |
+| 3 | — | **Không chạy được** với dữ liệu kèm theo (xem mục Nhược điểm) |
+
+Nhận xét chính:
+- Bài 2 cho thấy rõ lợi ích của hồi quy đa thức khi quan hệ phi tuyến: MSE giảm khoảng 86 lần.
+- Bài 5 cho thấy rõ **cái bẫy của đánh giá trên tập huấn luyện**: mô hình đa thức đạt R² 0.865 trên dữ liệu đã học, nhưng trên dữ liệu chưa thấy thì tệ hơn cả việc đoán bằng giá trị trung bình.
+
+## 3. Cài đặt và chạy
+
+```bash
+pip install -r requirements.txt
+python bai4-thuchanh.py
+python bai5-thuchanh.py     # mở giao diện, bấm các nút 1 → 6 theo thứ tự
+```
+
+> `Cau1` và `Cau2` đọc file theo **đường dẫn tuyệt đối** `C:\Users\Admin\Downloads\...`. Trên máy khác, sửa thành tên file (ví dụ `"du_lieu_robot_50_mau.csv"`) vì dữ liệu nằm cùng thư mục.
+
+## 4. Ưu điểm
+- Bao quát nhiều kỹ thuật hồi quy trong một bộ bài: tuyến tính, đa thức, điều chuẩn L1/L2, feature engineering, kiểm định chéo.
+- Chia train/test và **chuẩn hoá đúng cách**: fit scaler trên tập train, và fit lại riêng trong từng fold ở bài 5.
+- Có nhiều biểu đồ chẩn đoán (residual, actual–predicted, heatmap, 3D) và dự đoán cho mẫu mới, giúp diễn giải mô hình.
+- Bài 5 có giao diện trực quan với các bước rõ ràng, phù hợp để trình bày. Dữ liệu sinh với `seed=42` nên lặp lại được.
+
+## 5. Nhược điểm / khuyết điểm chưa khắc phục
+1. **Bài 3 không chạy được**: code đọc `robot_energy_dataset_50.csv` với các cột tiếng Anh `Speed, Load, Slope, Time, Energy`, nhưng file đi kèm là `du_lieu_nang_luong_robot_50_mau.csv` với cột `Toc_do, Tai_trong, Goc_nghieng, Thoi_gian, Nang_luong_tieu_thu`.
+2. Bài 3 **huấn luyện và đánh giá trên cùng dữ liệu** (không chia train/test). Ridge/Lasso **không chuẩn hoá đặc trưng**, nên mức phạt α tác động không đều lên các biến có thang đo khác nhau.
+3. **Đa cộng tuyến nghiêm trọng**:
+   - Bài 1: 4 biến đầu vào tương quan với nhau tới |r| ≈ 0.998, nên hệ số bị đổi dấu trái trực giác. Tốc độ mang hệ số −1.54 dù tương quan với sai số là +0.995; LiDAR mang +2.24 dù tương quan là −0.995. Vì vậy không thể dùng các hệ số này để kết luận "biến nào ảnh hưởng mạnh".
+   - Bài 2: `Thoi_gian = Moment / 2` trên mọi dòng, tức hai biến thực chất là một.
+   - Bài 3: cả 4 biến cùng tương quan 0.969 với năng lượng.
+4. **Dữ liệu nhỏ và mô phỏng** (50 mẫu, nhiều bộ gần như tuyến tính hoàn hảo), nên R² ≈ 0.999 không phản ánh độ khó của bài toán thật. Tập test chỉ có 10 mẫu, chỉ số dao động lớn.
+5. **Bài 5 quá khớp**: Polynomial bậc 2 trên 6 đặc trưng tạo ra 27 đặc trưng cho khoảng 40 mẫu train mỗi fold, nên R² CV âm. Mô hình cuối và các chỉ số hiển thị chính vẫn được **fit và đánh giá trên toàn bộ dữ liệu**. Hai đặc trưng chế sẵn (`sáng×fps`, `k/cách²`) lại bị khai triển bậc 2 thêm lần nữa, gây trùng lặp.
+6. **Ngoại suy**: bài 4 dự đoán cho cấu hình ở biên dữ liệu (20 MP, CPU 95 %, GPU 98 %) ra 252.6 ms, vượt giá trị lớn nhất từng quan sát (221.8 ms). Ở bài 2, hai mô hình dự đoán chênh nhau 37 °C.
+7. Code lặp lại nhiều, đường dẫn tuyệt đối, biểu đồ chỉ `plt.show()` mà không lưu. Bài 4 dự đoán bằng `np.array` không có tên cột nên sklearn phát cảnh báo. Bài 5 dùng `except:` trần.
+
+## 6. Hướng khắc phục & tối ưu
+- Bài 3:
+  - đổi tên file và cột cho khớp, hoặc thêm `df.rename(columns=…)`;
+  - chia train/test;
+  - dùng `Pipeline(StandardScaler(), Ridge())`;
+  - chọn α bằng `RidgeCV`/`LassoCV` và vẽ đường đi của hệ số (regularization path) theo α.
+- Xử lý đa cộng tuyến:
+  - kiểm tra **VIF**;
+  - bỏ bớt biến trùng (ví dụ chỉ giữ Moment ở bài 2);
+  - dùng Ridge/PCA trước khi diễn giải hệ số;
+  - đánh giá độ quan trọng bằng permutation importance thay vì đọc hệ số.
+- Bài 5:
+  - giảm số đặc trưng đa thức, chỉ giữ tương tác có ý nghĩa, hoặc dùng `PolynomialFeatures(interaction_only=True)` kèm Ridge;
+  - báo cáo **R² KFold** làm chỉ số chính;
+  - dùng `cross_val_score` với `Pipeline` cho gọn và an toàn;
+  - giữ lại một tập test độc lập.
+- Dùng `RepeatedKFold` hoặc thu thập thêm dữ liệu thật. Kiểm tra phân phối phần dư và hiện tượng phương sai sai số thay đổi (heteroscedasticity). Cảnh báo khi đầu vào nằm ngoài miền dữ liệu đã thấy.
+- Đường dẫn tương đối (`pathlib`), lưu biểu đồ bằng `savefig`, tách hàm dùng chung, bắt lỗi cụ thể (`FileNotFoundError`).
+
+---
+*Bài tập thực hành 2 – môn Học máy · Python, scikit-learn, pandas, matplotlib, seaborn, Tkinter.*
