@@ -12,6 +12,15 @@
 
 ---
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 1. Cách làm từng bài
 
 ### Bài 1 – Sai số vị trí robot
@@ -105,6 +114,21 @@ python bai5-thuchanh.py     # mở giao diện, bấm các nút 1 → 6 theo th�
   - giữ lại một tập test độc lập.
 - Dùng `RepeatedKFold` hoặc thu thập thêm dữ liệu thật. Kiểm tra phân phối phần dư và hiện tượng phương sai sai số thay đổi (heteroscedasticity). Cảnh báo khi đầu vào nằm ngoài miền dữ liệu đã thấy.
 - Đường dẫn tương đối (`pathlib`), lưu biểu đồ bằng `savefig`, tách hàm dùng chung, bắt lỗi cụ thể (`FileNotFoundError`).
+
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | Đường dẫn tuyệt đối viết cứng (`C:\…`) | `Cau1-thuchanh.py`, `Cau2-thuchanh.py` | 🟡 Thấp | Chạy trên máy khác sẽ lỗi, hoặc ghi/ghi đè file vào thư mục ngoài ý muốn nếu thư mục đó tồn tại | Đổi sang đường dẫn tương đối theo thư mục dự án (`pathlib.Path(__file__).parent`) hoặc tham số dòng lệnh |
+| 2 | `bai3-thuchanh.py` đọc file không có trong repo | `bai3-thuchanh.py` (`robot_energy_dataset_50.csv`) | 🟡 Thấp | Chạy báo `FileNotFoundError` | Đổi tên thành `du_lieu_nang_luong_robot_50_mau.csv` (file có sẵn) hoặc thêm file |
+| 3 | Ghi đè file CSV trong thư mục đang chạy | `bai5-thuchanh.py` (`to_csv(...)`) | 🟡 Thấp | Có thể ghi đè file trùng tên của người dùng | Ghi vào thư mục `results/` riêng |
+| 4 | Thư viện không ghim phiên bản | `requirements.txt` | 🟡 Thấp | Cài vào thời điểm khác có thể kéo bản mới không tương thích hoặc bản đã bị lỗi bảo mật | Tạo môi trường ảo (`python -m venv .venv`), cài rồi `pip freeze > requirements.lock`; kiểm tra bằng `pip-audit` |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Chạy từ thư mục gốc repo và sửa đường dẫn `C:\…`.
 
 ---
 *Bài tập thực hành 2 – môn Học máy · Python, scikit-learn, pandas, matplotlib, seaborn, Tkinter.*
