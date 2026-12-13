@@ -14,12 +14,61 @@
 
 ## 👥 Sinh viên thực hiện
 
-| STT | Họ và tên |
-|:-:|---|
-| 1 | Lại Đỗ Minh Quân |
-| 2 | Nguyễn Vũ Thanh |
-| 3 | Hồ Ấn Triệu |
-| 4 | Nguyễn Thị Thủy Tiên |
+| STT | Họ và tên | GitHub |
+|:-:|---|---|
+| 1 | Lại Đỗ Minh Quân | [@MinhQuan1411](https://github.com/MinhQuan1411) |
+| 2 | Nguyễn Vũ Thanh | [@JustStarbon112](https://github.com/JustStarbon112) |
+| 3 | Hồ Ấn Triệu | [@HoAnTrieu](https://github.com/HoAnTrieu) |
+| 4 | Nguyễn Thị Thủy Tiên | [@ohgum998-max](https://github.com/ohgum998-max) |
+
+## 🧩 Sơ đồ khối hệ thống
+
+```mermaid
+flowchart TB
+    subgraph DATA["📂 Dữ liệu mô phỏng robot & Vision AI (CSV)"]
+        direction LR
+        D1["Bài 1<br/>sai số vị trí"]
+        D2["Bài 2<br/>nhiệt độ động cơ"]
+        D3["Bài 3<br/>năng lượng tiêu thụ"]
+        D4["Bài 4<br/>thời gian xử lý ảnh"]
+        D5["Bài 5<br/>độ chính xác nhận dạng"]
+    end
+    subgraph PIPE["⚙️ Quy trình chung"]
+        direction LR
+        P1["Chia train / test 80/20<br/>random_state=42"] --> P2["StandardScaler<br/>fit trên train"] --> P3["Feature engineering<br/>đa thức bậc 2 · tương tác"]
+    end
+    subgraph MOD["🧠 Mô hình"]
+        direction LR
+        M1["Linear Regression"]
+        M2["Polynomial bậc 2"]
+        M3["Ridge / Lasso<br/>α = 0.1 · 1 · 10"]
+        M4["KFold 5"]
+    end
+    subgraph OUT["📊 Kết quả"]
+        direction LR
+        O1["MSE · RMSE · MAE · R²"]
+        O2["Biểu đồ thực tế–dự đoán<br/>phần dư · heatmap · 3D"]
+        O3["🔮 Dự đoán mẫu mới"]
+        O4["🖥️ GUI Tkinter (Bài 5)"]
+    end
+    DATA --> PIPE --> MOD --> OUT
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class D1,D2,D3,D4,D5 input
+    class P1,P2,P3,M1,M2,M3,M4 proc
+    class O1,O2,O3,O4 out
+    style DATA fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style PIPE fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style MOD fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style OUT fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+```
+
+<sub>🟦 Đầu vào / cảm biến · 🟩 Vi điều khiển / bộ điều khiển · 🟨 Truyền thông · 🟪 Xử lý / AI · 🩵 Lưu trữ / Cloud · 🟥 Đầu ra / cơ cấu chấp hành</sub>
 
 ## 1. Cách làm từng bài
 
