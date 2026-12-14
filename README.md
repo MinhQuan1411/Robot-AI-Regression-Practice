@@ -70,6 +70,94 @@ flowchart TB
 
 <sub>🟦 Đầu vào / cảm biến · 🟩 Vi điều khiển / bộ điều khiển · 🟨 Truyền thông · 🟪 Xử lý / AI · 🩵 Lưu trữ / Cloud · 🟥 Đầu ra / cơ cấu chấp hành</sub>
 
+## 📊 Dữ liệu & tiền xử lý
+
+### Bộ dữ liệu
+
+| Bài | File | Mẫu × cột | Đặc trưng đầu vào (khoảng giá trị) | Biến mục tiêu |
+|---|---|---|---|---|
+| 1 | `du_lieu_robot_50_mau.csv` | 50 × 5 | Tốc độ 0,5–3 m/s · độ trượt 1,2–9,8 % · cường độ LiDAR 48–95 · tải 10–60 kg | `Sai_so_vi_tri_cm` (1,5–12,5 cm) |
+| 2 | `du_lieu_nhiet_do_robot_50_mau.csv` | 50 × 3 | Moment tải 10–108 N·m · thời gian hoạt động 5–54 phút | `Nhiet_do_dong_co_C` (35–419 °C) |
+| 3 | `du_lieu_nang_luong_robot_50_mau.csv` *(code đang đọc sai tên file, xem Nhược điểm 1)* | 50 × 5 | Tốc độ 1–5,9 · tải 5–29,5 · góc nghiêng 2–26,5 · thời gian 10–59 | `Nang_luong_tieu_thu` (20–408) |
+| 4 | `Vision_AI_50.csv` | 50 × 5 | Độ phân giải 2–20 MP · số vật 1–14 · CPU 20–98 % · GPU 30–99 % | `Processing_Time_ms` (76,7–221,8 ms) |
+| 5 | `robot_object_accuracy_50.csv` *(do chương trình tự sinh)* | 50 × 5 → 50 × 7 | Độ sáng 20–100 · khoảng cách 1–5 m · fps 10–30 · kích thước vật 10–50 | `accuracy` (35–99 %) |
+
+> Mình kiểm tra cả 4 file CSV trong repo: **không có giá trị thiếu**, toàn bộ là số. Vì vậy code không cần bước làm sạch hay điền khuyết. Đây là dữ liệu **mô phỏng** phục vụ bài thực hành.
+
+### Các bước tiền xử lý
+
+```mermaid
+flowchart LR
+    subgraph IN["📥 Dữ liệu (50 mẫu mỗi bài)"]
+        D["📄 CSV có sẵn<br/>Bài 1 · 2 · 3 · 4"]
+        G["🎲 Bài 5: 5 mẫu đề +<br/>45 mẫu sinh theo công thức"]
+    end
+    subgraph FE["🛠️ Feature engineering (Bài 5)"]
+        F1["✖️ brightness_x_fps<br/>= sáng × fps"]
+        F2["²  distance_squared<br/>= khoảng_cách²"]
+    end
+    subgraph SPLIT["✂️ Chia dữ liệu"]
+        S1["Bài 1 · 2 · 4<br/>80 / 20 · seed 42<br/>40 train · 10 test"]
+        S3["Bài 3: không chia"]
+        S5["Bài 5: KFold 5<br/>+ fit toàn bộ"]
+    end
+    subgraph TF["📏 Biến đổi đặc trưng"]
+        Z["StandardScaler<br/>Bài 1 · Bài 5<br/>(fit trên train / từng fold)"]
+        P["PolynomialFeatures bậc 2<br/>Bài 2: 2 → 6 cột<br/>Bài 5: 6 → 27 cột"]
+    end
+    M["🧠 Linear · Polynomial<br/>Ridge · Lasso"]
+    Y["🎯 1 giá trị số<br/>(hồi quy)"]
+    D --> S1 & S3
+    G --> F1 & F2 --> S5
+    S1 --> Z & P
+    S5 --> Z --> P
+    S3 --> M
+    Z --> M
+    P --> M --> Y
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class D,G input
+    class F1,F2,S1,S3,S5,Z,P comm
+    class M proc
+    class Y out
+    style IN fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style FE fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style SPLIT fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style TF fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+```
+
+<sub>🟦 Dữ liệu vào · 🟨 Tiền xử lý · 🟪 Trích đặc trưng / mô hình · 🩵 Lưu trữ · 🟥 Đầu ra</sub>
+
+| # | Việc làm | Bài | Code | Lý do | Kết quả |
+|:-:|---|:-:|---|---|---|
+| 1 | Tách đặc trưng `X` và mục tiêu `y` | 1–5 | `X = df[[...]]`, `y = df[...]` | Hồi quy có giám sát | 2–6 cột đặc trưng, 1 mục tiêu |
+| 2 | **Sinh dữ liệu** 45 mẫu + 5 mẫu đề | 5 | `create_dataset()`: `np.random.uniform`, nhiễu N(0; 2,5), `np.clip(35, 99)`, seed 42 | Đề chỉ cho 5 mẫu, không đủ để huấn luyện | 50 mẫu |
+| 3 | **Tạo đặc trưng mới** | 5 | `brightness_x_fps = do_sang × fps` · `distance_squared = khoang_cach²` | Mô tả **tương tác** (ảnh vừa sáng vừa mượt) và ảnh hưởng **phi tuyến** của khoảng cách | 4 → **6** đặc trưng |
+| 4 | **Chia train/test 80/20** | 1, 2, 4 | `train_test_split(test_size=0.2, random_state=42)` | Đánh giá trên dữ liệu mô hình chưa thấy | 40 train · 10 test |
+| 5 | **KFold 5** | 5 | `KFold(n_splits=5, shuffle=True, random_state=42)` | Với 50 mẫu, một lần chia 10 mẫu test không đáng tin; KFold cho R² trung bình 5 lần | 5 × (40 train · 10 test) |
+| 6 | **Chuẩn hoá z-score** | 1, 5 | `StandardScaler`: `fit_transform(train)` → `transform(test)` (Bài 5 fit lại trong từng fold) | Đưa các đặc trưng có đơn vị khác nhau (m/s, %, kg…) về cùng thang; hệ số so sánh được với nhau | Trung bình 0, độ lệch chuẩn 1 |
+| 7 | **Khai triển đa thức bậc 2** | 2, 5 | `PolynomialFeatures(degree=2)` | Cho phép mô hình tuyến tính học quan hệ cong và tích chéo | Bài 2: 2 → 6 cột (gồm hằng số) · Bài 5: 6 → **27** cột |
+
+### 🎯 Đầu vào → đầu ra của mô hình
+
+| Bài | Đầu vào | Đầu ra |
+|---|---|---|
+| 1 | **4** số: tốc độ, độ trượt, cường độ LiDAR, tải trọng (đã chuẩn hoá) | Sai số vị trí (cm) |
+| 2 | **2** số: moment tải, thời gian → **6** cột sau khai triển bậc 2 | Nhiệt độ động cơ (°C) |
+| 3 | **4** số: tốc độ, tải, góc nghiêng, thời gian | Năng lượng tiêu thụ |
+| 4 | **4** số: độ phân giải, số vật thể, CPU %, GPU % | Thời gian xử lý ảnh (ms) |
+| 5 | **6** số (4 gốc + 2 tạo mới) → **27** cột sau khai triển | Độ chính xác nhận diện vật (%) |
+
+**Vì sao số đặc trưng thay đổi như vậy:**
+- Mọi bài đều là **hồi quy**: đầu ra là **một số thực**, không phải nhãn lớp.
+- Bài 2 và 5 **tăng** số cột bằng khai triển đa thức để mô hình tuyến tính học được đường cong. Với 2 biến gốc, bậc 2 tạo ra 1, x₁, x₂, x₁², x₁x₂, x₂² (6 cột). Với 6 biến, bậc 2 tạo ra 6 + 21 = 27 cột.
+- Bài 5 thêm 2 đặc trưng tự tạo **trước khi** khai triển, vì giả thuyết đề bài là "ảnh sáng **và** mượt" và "khoảng cách tác động phi tuyến".
+- Tăng cột giúp mô hình linh hoạt hơn, nhưng với **40 mẫu train và 27 cột** thì mô hình dễ học thuộc dữ liệu (xem Nhược điểm 5).
+
 ## 1. Cách làm từng bài
 
 ### Bài 1 – Sai số vị trí robot
@@ -144,6 +232,8 @@ python bai5-thuchanh.py     # mở giao diện, bấm các nút 1 → 6 theo th�
 6. **Ngoại suy**: bài 4 dự đoán cho cấu hình ở biên dữ liệu (20 MP, CPU 95 %, GPU 98 %) ra 252.6 ms, vượt giá trị lớn nhất từng quan sát (221.8 ms). Ở bài 2, hai mô hình dự đoán chênh nhau 37 °C.
 7. **File `bai5-thuchanh.py` gốc bị lỗi thụt lề ở 3 dòng** (102, 203, 375), nên Python báo `IndentationError` ngay khi chạy. Bản trong repo **đã được sửa thụt lề** (chỉ thêm khoảng trắng, không đổi logic) và đã chạy thử được các bước 1 → 6.
 8. Code lặp lại nhiều, đường dẫn tuyệt đối, biểu đồ chỉ `plt.show()` mà không lưu. Bài 4 dự đoán bằng `np.array` không có tên cột nên sklearn phát cảnh báo. Bài 5 dùng `except:` trần.
+9. **Feature engineering ở Bài 5 bị "vòng tròn"**: `accuracy` được **sinh ra** từ công thức có sẵn `sáng × fps` và `khoảng_cách²`, rồi hai đặc trưng mới lại đúng là hai số hạng đó. Mô hình "phát hiện" lại công thức sinh dữ liệu, nên không chứng minh được feature engineering có ích trên dữ liệu thật. Ngoài ra `np.clip(35, 99)` cắt các giá trị vượt biên, tạo điểm gãy mà hồi quy tuyến tính không mô tả được.
+10. **Không có bước kiểm tra tính hợp lý của dữ liệu**: Bài 2 có nhiệt độ động cơ tới **419 °C**, vượt xa giới hạn cách điện thông thường của động cơ điện (khoảng 130–180 °C). Mô hình vẫn học và dự đoán theo các giá trị này. Nên thêm bước kiểm tra miền giá trị vật lý trước khi huấn luyện.
 
 ## 6. Hướng khắc phục & tối ưu
 - Bài 3:
